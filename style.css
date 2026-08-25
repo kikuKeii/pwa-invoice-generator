@@ -1,0 +1,86 @@
+body { background: #f0f2f5; font-size: 0.9rem; }
+
+/* Navbar */
+.navbar { background: #1a1d23 !important; }
+
+/* Cards */
+.card { border-radius: 12px; overflow: hidden; }
+.card-header { background: #fff; }
+
+/* Tabs */
+.nav-tabs-custom { border-bottom: 2px solid #e9ecef; padding: 0 12px; }
+.nav-tabs-custom .nav-link {
+    border: none;
+    color: #6c757d;
+    font-size: 0.82rem;
+    padding: 10px 14px;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+}
+.nav-tabs-custom .nav-link:hover {
+    color: #495057;
+    border-bottom-color: #dee2e6;
+}
+.nav-tabs-custom .nav-link.active {
+    color: #0d6efd;
+    border-bottom-color: #0d6efd;
+    font-weight: 600;
+}
+.nav-tabs-custom .nav-link i { font-size: 0.9rem; }
+
+/* Accordion */
+#companyCollapse .btn-link { color: #212529; }
+#companyCollapse .btn-link:hover { text-decoration: none; }
+#companyCollapse .toggle-icon { transition: transform 0.3s; }
+#companyCollapse.show .toggle-icon { transform: rotate(180deg); }
+
+/* Form */
+.form-control, .form-select { border-radius: 8px; font-size: 0.875rem; }
+.form-control:focus { box-shadow: 0 0 0 0.2rem rgba(13,110,253,0.15); }
+.form-label { margin-bottom: 4px; font-weight: 500; }
+
+/* Item rows */
+.item-row { background: #f8f9fa; border-radius: 8px; padding: 8px; margin-bottom: 8px; }
+
+/* List group */
+.list-group-item { border-left: 0; border-right: 0; padding: 12px 16px; }
+.list-group-item:first-child { border-top: 0; }
+
+/* Logo preview */
+.logo-preview-img { max-height: 80px; max-width: 200px; border: 1px solid #dee2e6; border-radius: 8px; padding: 4px; background: #fff; }
+
+/* Buttons */
+.btn { border-radius: 8px; font-size: 0.85rem; }
+.btn-sm { font-size: 0.8rem; }
+
+/* Badge */
+.badge { font-weight: 500; }
+
+/* Mobile bottom bar */
+.mobile-bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-top: 1px solid #dee2e6;
+    padding: 10px 12px;
+    display: flex;
+    gap: 8px;
+    z-index: 1040;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+}
+
+/* Scrollbar */
+.list-group::-webkit-scrollbar { width: 4px; }
+.list-group::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
+
+/* Responsive tweaks */
+@media (max-width: 575.98px) {
+    .container-fluid { padding-left: 12px; padding-right: 12px; }
+    .card-body { padding: 12px; }
+    .nav-tabs-custom .nav-link span { display: none; }
+    .nav-tabs-custom .nav-link { padding: 10px 12px; }
+    .nav-tabs-custom .nav-link i { font-size: 1rem; }
+}

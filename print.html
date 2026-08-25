@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Invoice</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; color: #333; padding: 20px; font-size: 13px; }
+        .invoice-box { max-width: 800px; margin: auto; }
+        .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #2c3e50; padding-bottom: 15px; margin-bottom: 20px; }
+        .company-info h2 { color: #2c3e50; margin-bottom: 5px; }
+        .company-info p { margin: 2px 0; color: #666; }
+        .company-logo { max-height: 80px; max-width: 200px; }
+        .title { text-align: right; }
+        .title h1 { color: #2c3e50; font-size: 28px; letter-spacing: 3px; }
+        .meta-table { width: 100%; margin-bottom: 20px; }
+        .meta-table td { padding: 5px 10px; vertical-align: top; }
+        .meta-label { font-weight: 600; color: #555; width: 120px; }
+        .billing { display: flex; justify-content: space-between; margin-bottom: 20px; }
+        .billing-box { width: 48%; }
+        .billing-box h4 { color: #2c3e50; border-bottom: 2px solid #ecf0f1; padding-bottom: 5px; margin-bottom: 8px; }
+        .billing-box p { margin: 2px 0; }
+        table.items { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        table.items th { background: #2c3e50; color: white; padding: 10px 12px; text-align: left; font-size: 12px; }
+        table.items th:last-child { text-align: right; }
+        table.items td { padding: 8px 12px; border-bottom: 1px solid #eee; }
+        table.items td:last-child { text-align: right; }
+        table.items tr:nth-child(even) { background: #f9f9f9; }
+        .totals { width: 300px; margin-left: auto; margin-top: 10px; }
+        .totals table { width: 100%; }
+        .totals td { padding: 5px 10px; }
+        .totals tr:last-child { border-top: 2px solid #2c3e50; font-weight: bold; font-size: 15px; color: #2c3e50; }
+        .notes { margin-top: 20px; padding: 15px; background: #f8f9fa; border-left: 4px solid #2c3e50; border-radius: 4px; }
+        .notes h5 { margin-bottom: 5px; color: #2c3e50; }
+        .footer { margin-top: 40px; text-align: center; color: #999; font-size: 11px; border-top: 1px solid #eee; padding-top: 10px; }
+        .btn-print { position: fixed; bottom: 20px; right: 20px; padding: 12px 24px; background: #2c3e50; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+        .btn-print:hover { background: #34495e; }
+        @media print { .btn-print { display: none; } body { padding: 0; } }
+    </style>
+</head>
+<body>
+    <div class="invoice-box" id="invoiceContent"></div>
+    <button class="btn-print" onclick="window.print()">🖨️ Cetak Invoice</button>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const inv = JSON.parse(params.get('data') || '{}');
+
+        if (!inv.invoiceNumber) {
+            document.getElementById('invoiceContent').innerHTML = '<h2>Data invoice tidak ditemukan</h2>';
+        } else {
+            const subtotal = (inv.items || []).reduce((s, i) => s + (i.qty * i.price), 0);
+            const tax = subtotal * (inv.taxRate || 0) / 100;
+            const discount = inv.discount || 0;
+            const total = subtotal + tax - discount;
+
+            const logoHtml = inv.company?.logo
+                ? `<img src="${inv.company.logo}" class="company-logo" alt="Logo">`
+                : '';
+
+            document.getElementById('invoiceContent').innerHTML = `
+                <div class="header">
+                    <div class="company-info">
+                        ${logoHtml}
+                        <h2>${inv.company?.name || ''}</h2>
+                        <p>${(inv.company?.address || '').replace(/\n/g, '<br>')}</p>
+                        <p>${inv.company?.phone || ''} ${inv.company?.email ? ' | ' + inv.company.email : ''}</p>
+                    </div>
+                    <div class="title">
+                        <h1>INVOICE</h1>
+                    </div>
+                </div>
+
+                <table class="meta-table">
+                    <tr><td class="meta-label">No. Invoice</td><td><strong>${inv.invoiceNumber || ''}</strong></td>
+                        <td class="meta-label">Tanggal</td><td>${formatDate(inv.date)}</td></tr>
+                    <tr><td class="meta-label">Jatuh Tempo</td><td>${formatDate(inv.dueDate)}</td><td></td><td></td></tr>
+                </table>
+
+                <div class="billing">
+                    <div class="billing-box">
+                        <h4>Dari:</h4>
+                        <p><strong>${inv.company?.name || ''}</strong></p>
+                        <p>${(inv.company?.address || '').replace(/\n/g, '<br>')}</p>
+                    </div>
+                    <div class="billing-box">
+                        <h4>Kepada:</h4>
+                        <p><strong>${inv.client?.name || ''}</strong></p>
+                        <p>${(inv.client?.address || '').replace(/\n/g, '<br>')}</p>
+                        <p>${inv.client?.phone || ''} ${inv.client?.email ? ' | ' + inv.client.email : ''}</p>
+                    </div>
+                </div>
+
+                <table class="items">
+                    <thead>
+                        <tr><th style="width:5%">No</th><th style="width:45%">Deskripsi</th><th style="width:10%">Qty</th><th style="width:20%">Harga</th><th style="width:20%">Subtotal</th></tr>
+                    </thead>
+                    <tbody>
+                        ${(inv.items || []).map((item, i) => `
+                            <tr>
+                                <td>${i + 1}</td>
+                                <td>${item.description}</td>
+                                <td>${item.qty}</td>
+                                <td>Rp ${item.price.toLocaleString('id-ID')}</td>
+                                <td>Rp ${(item.qty * item.price).toLocaleString('id-ID')}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+
+                <div class="totals">
+                    <table>
+                        <tr><td>Subtotal</td><td style="text-align:right">Rp ${subtotal.toLocaleString('id-ID')}</td></tr>
+                        <tr><td>PPN (${inv.taxRate || 0}%)</td><td style="text-align:right">Rp ${tax.toLocaleString('id-ID')}</td></tr>
+                        <tr><td>Diskon</td><td style="text-align:right">- Rp ${discount.toLocaleString('id-ID')}</td></tr>
+                        <tr><td>Total</td><td style="text-align:right">Rp ${total.toLocaleString('id-ID')}</td></tr>
+                    </table>
+                </div>
+
+                ${inv.notes ? `<div class="notes"><h5>Catatan:</h5><p>${inv.notes.replace(/\n/g, '<br>')}</p></div>` : ''}
+
+                <div class="footer">Invoice ini dibuat secara otomatis oleh Invoice Generator</div>
+            `;
+        }
+
+        function formatDate(d) {
+            if (!d) return '-';
+            const dt = new Date(d);
+            return dt.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        }
+    </script>
+</body>
+</html>
