@@ -294,52 +294,56 @@ function editInvoice(id) {
 
 function previewAndPrint() {
     const data = getData();
-    const form = document.getElementById('invoiceForm');
+    const logo = companyLogoBase64 || (editingId ? (data.transactions.find(t => t.id === editingId)?.company?.logo || '') : '');
+    const inv = {
+        id: editingId || '',
+        company: {
+            name: document.getElementById('companyName').value,
+            address: document.getElementById('companyAddress').value,
+            phone: document.getElementById('companyPhone').value,
+            email: document.getElementById('companyEmail').value,
+            logo: logo
+        },
+        client: {
+            name: document.getElementById('clientName').value,
+            address: document.getElementById('clientAddress').value,
+            phone: document.getElementById('clientPhone').value,
+            email: document.getElementById('clientEmail').value
+        },
+        invoiceNumber: document.getElementById('invoiceNumber').value,
+        date: document.getElementById('invoiceDate').value,
+        dueDate: document.getElementById('dueDate').value,
+        items: getFormItems('itemsContainer'),
+        taxRate: parseFloat(document.getElementById('taxRate').value) || 0,
+        discount: parseFloat(document.getElementById('discount').value) || 0,
+        notes: document.getElementById('notes').value
+    };
 
-    let inv;
-    if (editingId) {
-        inv = data.transactions.find(t => t.id === editingId);
-    }
-
-    if (!inv) {
-        // Build from current form
-        const logo = companyLogoBase64;
-        inv = {
-            company: {
-                name: document.getElementById('companyName').value,
-                address: document.getElementById('companyAddress').value,
-                phone: document.getElementById('companyPhone').value,
-                email: document.getElementById('companyEmail').value,
-                logo: logo
-            },
-            client: {
-                name: document.getElementById('clientName').value,
-                address: document.getElementById('clientAddress').value,
-                phone: document.getElementById('clientPhone').value,
-                email: document.getElementById('clientEmail').value
-            },
-            invoiceNumber: document.getElementById('invoiceNumber').value,
-            date: document.getElementById('invoiceDate').value,
-            dueDate: document.getElementById('dueDate').value,
-            items: getFormItems('itemsContainer'),
-            taxRate: parseFloat(document.getElementById('taxRate').value) || 0,
-            discount: parseFloat(document.getElementById('discount').value) || 0,
-            notes: document.getElementById('notes').value
-        };
+    try {
+        sessionStorage.setItem('print_invoice_data', JSON.stringify(inv));
+    } catch (e) {
+        console.warn('Could not store in sessionStorage', e);
     }
 
     const params = new URLSearchParams();
     params.set('data', JSON.stringify(inv));
-    window.open('print.html?' + params.toString(), '_blank', 'width=800,height=900');
+    window.open('print.html?' + params.toString(), '_blank', 'width=900,height=950');
 }
 
 function printInvoice(id) {
     const data = getData();
     const inv = data.transactions.find(t => t.id === id);
     if (!inv) return;
+
+    try {
+        sessionStorage.setItem('print_invoice_data', JSON.stringify(inv));
+    } catch (e) {
+        console.warn('Could not store in sessionStorage', e);
+    }
+
     const params = new URLSearchParams();
     params.set('data', JSON.stringify(inv));
-    window.open('print.html?' + params.toString(), '_blank', 'width=800,height=900');
+    window.open('print.html?' + params.toString(), '_blank', 'width=900,height=950');
 }
 
 function exportData() {

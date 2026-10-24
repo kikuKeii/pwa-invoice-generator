@@ -2,56 +2,444 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Invoice</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Segoe UI', Arial, sans-serif; color: #333; padding: 20px; font-size: 13px; }
-        .invoice-box { max-width: 800px; margin: auto; }
-        .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #2c3e50; padding-bottom: 15px; margin-bottom: 20px; }
-        .company-info h2 { color: #2c3e50; margin-bottom: 5px; }
-        .company-info p { margin: 2px 0; color: #666; }
-        .company-logo { max-height: 80px; max-width: 200px; }
-        .title { text-align: right; }
-        .title h1 { color: #2c3e50; font-size: 28px; letter-spacing: 3px; }
-        .meta-table { width: 100%; margin-bottom: 20px; }
-        .meta-table td { padding: 5px 10px; vertical-align: top; }
-        .meta-label { font-weight: 600; color: #555; width: 120px; }
-        .billing { display: flex; justify-content: space-between; margin-bottom: 20px; }
-        .billing-box { width: 48%; }
-        .billing-box h4 { color: #2c3e50; border-bottom: 2px solid #ecf0f1; padding-bottom: 5px; margin-bottom: 8px; }
-        .billing-box p { margin: 2px 0; }
-        table.items { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
-        table.items th { background: #2c3e50; color: white; padding: 10px 12px; text-align: left; font-size: 12px; }
-        table.items th:last-child { text-align: right; }
-        table.items td { padding: 8px 12px; border-bottom: 1px solid #eee; }
-        table.items td:last-child { text-align: right; }
-        table.items tr:nth-child(even) { background: #f9f9f9; }
-        .totals { width: 300px; margin-left: auto; margin-top: 10px; }
-        .totals table { width: 100%; }
-        .totals td { padding: 5px 10px; }
-        .totals tr:last-child { border-top: 2px solid #2c3e50; font-weight: bold; font-size: 15px; color: #2c3e50; }
-        .notes { margin-top: 20px; padding: 15px; background: #f8f9fa; border-left: 4px solid #2c3e50; border-radius: 4px; }
-        .notes h5 { margin-bottom: 5px; color: #2c3e50; }
-        .footer { margin-top: 40px; text-align: center; color: #999; font-size: 11px; border-top: 1px solid #eee; padding-top: 10px; }
-        .btn-print { position: fixed; bottom: 20px; right: 20px; padding: 12px 24px; background: #2c3e50; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.3); }
-        .btn-print:hover { background: #34495e; }
-        @media print { .btn-print { display: none; } body { padding: 0; } }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+            color: #333333;
+            font-size: 13px;
+            line-height: 1.5;
+            background-color: #ffffff;
+        }
+
+        /* Screen Preview Mode */
+        @media screen {
+            body {
+                background-color: #eaedf1;
+                min-height: 100vh;
+                padding: 20px 10px 40px;
+            }
+
+            .preview-toolbar {
+                max-width: 210mm;
+                margin: 0 auto 16px auto;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                background: #1e293b;
+                color: #ffffff;
+                padding: 10px 18px;
+                border-radius: 8px;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            }
+
+            .toolbar-title {
+                font-weight: 600;
+                font-size: 14px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .toolbar-badge {
+                background: #334155;
+                padding: 2px 8px;
+                border-radius: 4px;
+                font-size: 12px;
+                color: #cbd5e1;
+            }
+
+            .toolbar-actions {
+                display: flex;
+                gap: 10px;
+            }
+
+            .btn-action {
+                padding: 6px 14px;
+                border-radius: 6px;
+                font-size: 13px;
+                font-weight: 500;
+                cursor: pointer;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                border: none;
+                transition: background-color 0.15s ease;
+            }
+
+            .btn-action-primary {
+                background-color: #2563eb;
+                color: #ffffff;
+            }
+
+            .btn-action-primary:hover {
+                background-color: #1d4ed8;
+            }
+
+            .btn-action-secondary {
+                background-color: #475569;
+                color: #ffffff;
+            }
+
+            .btn-action-secondary:hover {
+                background-color: #334155;
+            }
+
+            .invoice-box {
+                width: 210mm;
+                max-width: 100%;
+                min-height: 297mm;
+                margin: 0 auto;
+                padding: 15mm 15mm;
+                background-color: #ffffff;
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+                border-radius: 4px;
+                box-sizing: border-box;
+            }
+
+            .btn-print-floating {
+                position: fixed;
+                bottom: 24px;
+                right: 24px;
+                padding: 12px 20px;
+                background: #2563eb;
+                color: white;
+                border: none;
+                border-radius: 50px;
+                cursor: pointer;
+                font-size: 14px;
+                font-weight: 600;
+                box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                transition: transform 0.15s, background-color 0.15s;
+                z-index: 999;
+            }
+
+            .btn-print-floating:hover {
+                background: #1d4ed8;
+                transform: translateY(-2px);
+            }
+        }
+
+        /* Print Mode */
+        @page {
+            size: A4 portrait;
+            margin: 15mm 15mm 15mm 15mm;
+        }
+
+        @media print {
+            .no-print, .btn-print, .preview-toolbar, .btn-print-floating {
+                display: none !important;
+            }
+
+            html, body {
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+            }
+
+            .invoice-box {
+                width: 100% !important;
+                max-width: none !important;
+                min-height: auto !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+            }
+
+            tr, .header, .billing, .totals, .notes {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            thead {
+                display: table-header-group;
+            }
+        }
+
+        /* Invoice Structure & Styles (Identical for preview and print) */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 3px solid #2c3e50;
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+        }
+
+        .company-info h2 {
+            color: #2c3e50;
+            margin-bottom: 4px;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .company-info p {
+            margin: 2px 0;
+            color: #555555;
+            font-size: 12.5px;
+            line-height: 1.4;
+        }
+
+        .company-logo {
+            max-height: 75px;
+            max-width: 190px;
+            object-fit: contain;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .title {
+            text-align: right;
+        }
+
+        .title h1 {
+            color: #2c3e50;
+            font-size: 28px;
+            letter-spacing: 3px;
+            font-weight: 800;
+        }
+
+        .meta-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            table-layout: fixed;
+        }
+
+        .meta-table td {
+            padding: 4px 6px;
+            vertical-align: top;
+            font-size: 12.5px;
+        }
+
+        .meta-label {
+            font-weight: 600;
+            color: #555555;
+            width: 15%;
+        }
+
+        .meta-value {
+            width: 35%;
+        }
+
+        .billing {
+            display: flex;
+            justify-content: space-between;
+            gap: 24px;
+            margin-bottom: 22px;
+        }
+
+        .billing-box {
+            flex: 1;
+        }
+
+        .billing-box h4 {
+            color: #2c3e50;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 4px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .billing-box p {
+            margin: 2px 0;
+            color: #444444;
+            font-size: 12.5px;
+            line-height: 1.45;
+        }
+
+        table.items {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 18px;
+            table-layout: fixed;
+        }
+
+        table.items th {
+            background-color: #2c3e50 !important;
+            color: #ffffff !important;
+            padding: 9px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid #2c3e50;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        table.items td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #e2e8f0;
+            border-left: 1px solid #f1f5f9;
+            border-right: 1px solid #f1f5f9;
+            font-size: 12.5px;
+            vertical-align: top;
+            word-break: break-word;
+        }
+
+        table.items tr:nth-child(even) {
+            background-color: #f8fafc !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        .col-no { width: 6%; text-align: center; }
+        .col-desc { width: 44%; text-align: left; }
+        .col-qty { width: 12%; text-align: center; }
+        .col-price { width: 19%; text-align: right; }
+        .col-subtotal { width: 19%; text-align: right; }
+
+        .totals {
+            width: 320px;
+            margin-left: auto;
+            margin-top: 10px;
+            margin-bottom: 15px;
+        }
+
+        .totals table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .totals td {
+            padding: 5px 8px;
+            font-size: 12.5px;
+        }
+
+        .totals tr:last-child {
+            border-top: 2px solid #2c3e50;
+            font-weight: bold;
+            font-size: 14.5px;
+            color: #2c3e50;
+        }
+
+        .notes {
+            margin-top: 20px;
+            padding: 12px 14px;
+            background-color: #f8fafc !important;
+            border-left: 4px solid #2c3e50;
+            border-radius: 4px;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        .notes h5 {
+            margin-bottom: 4px;
+            color: #2c3e50;
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+
+        .notes p {
+            font-size: 12px;
+            color: #444444;
+            line-height: 1.45;
+        }
+
+        .footer {
+            margin-top: 35px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 11px;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 10px;
+        }
+
+        @media screen and (max-width: 820px) {
+            body {
+                padding: 10px 8px 30px;
+            }
+            .invoice-box {
+                width: 100%;
+                min-height: auto;
+                padding: 14px;
+                margin: 10px auto;
+            }
+            .preview-toolbar {
+                border-radius: 6px;
+                padding: 8px 12px;
+            }
+            .billing {
+                flex-direction: column;
+                gap: 14px;
+            }
+        }
     </style>
 </head>
 <body>
+
+    <!-- Toolbar for Preview Mode on Screen -->
+    <div class="preview-toolbar no-print">
+        <div class="toolbar-title">
+            <span>📄 Preview Invoice</span>
+            <span class="toolbar-badge" id="toolbarInvNum">...</span>
+        </div>
+        <div class="toolbar-actions">
+            <button class="btn-action btn-action-primary" onclick="window.print()">
+                🖨️ Cetak / Simpan PDF
+            </button>
+            <button class="btn-action btn-action-secondary" onclick="window.close()">
+                ✕ Tutup
+            </button>
+        </div>
+    </div>
+
+    <!-- Floating Print Button -->
+    <button class="btn-print-floating no-print" onclick="window.print()">
+        🖨️ Cetak Invoice
+    </button>
+
+    <!-- Main Invoice Document Sheet -->
     <div class="invoice-box" id="invoiceContent"></div>
-    <button class="btn-print" onclick="window.print()">🖨️ Cetak Invoice</button>
 
     <script>
         const params = new URLSearchParams(window.location.search);
-        const inv = JSON.parse(params.get('data') || '{}');
+        let inv = {};
+
+        try {
+            const raw = params.get('data');
+            if (raw) {
+                inv = JSON.parse(raw);
+            } else {
+                const stored = sessionStorage.getItem('print_invoice_data');
+                if (stored) inv = JSON.parse(stored);
+            }
+        } catch (e) {
+            try {
+                const stored = sessionStorage.getItem('print_invoice_data');
+                if (stored) inv = JSON.parse(stored);
+            } catch (err) {
+                console.error('Gagal membaca data invoice', err);
+            }
+        }
 
         if (!inv.invoiceNumber) {
-            document.getElementById('invoiceContent').innerHTML = '<h2>Data invoice tidak ditemukan</h2>';
+            document.getElementById('invoiceContent').innerHTML = '<div style="text-align:center; padding: 40px;"><h2>Data invoice tidak ditemukan</h2><p style="color:#666; margin-top:8px;">Silakan buka invoice kembali dari halaman utama.</p></div>';
+            const badge = document.getElementById('toolbarInvNum');
+            if (badge) badge.textContent = 'Tidak Ditemukan';
         } else {
-            const subtotal = (inv.items || []).reduce((s, i) => s + (i.qty * i.price), 0);
-            const tax = subtotal * (inv.taxRate || 0) / 100;
-            const discount = inv.discount || 0;
+            document.title = 'Invoice - ' + inv.invoiceNumber;
+            const badge = document.getElementById('toolbarInvNum');
+            if (badge) badge.textContent = inv.invoiceNumber;
+
+            const subtotal = (inv.items || []).reduce((s, i) => s + (Number(i.qty || 0) * Number(i.price || 0)), 0);
+            const tax = subtotal * (Number(inv.taxRate) || 0) / 100;
+            const discount = Number(inv.discount) || 0;
             const total = subtotal + tax - discount;
 
             const logoHtml = inv.company?.logo
@@ -62,9 +450,9 @@
                 <div class="header">
                     <div class="company-info">
                         ${logoHtml}
-                        <h2>${inv.company?.name || ''}</h2>
-                        <p>${(inv.company?.address || '').replace(/\n/g, '<br>')}</p>
-                        <p>${inv.company?.phone || ''} ${inv.company?.email ? ' | ' + inv.company.email : ''}</p>
+                        <h2>${escapeHtml(inv.company?.name || '')}</h2>
+                        <p>${escapeHtml(inv.company?.address || '').replace(/\n/g, '<br>')}</p>
+                        <p>${escapeHtml(inv.company?.phone || '')}${inv.company?.email ? ' | ' + escapeHtml(inv.company.email) : ''}</p>
                     </div>
                     <div class="title">
                         <h1>INVOICE</h1>
@@ -72,37 +460,52 @@
                 </div>
 
                 <table class="meta-table">
-                    <tr><td class="meta-label">No. Invoice</td><td><strong>${inv.invoiceNumber || ''}</strong></td>
-                        <td class="meta-label">Tanggal</td><td>${formatDate(inv.date)}</td></tr>
-                    <tr><td class="meta-label">Jatuh Tempo</td><td>${formatDate(inv.dueDate)}</td><td></td><td></td></tr>
+                    <tr>
+                        <td class="meta-label">No. Invoice</td>
+                        <td class="meta-value"><strong>${escapeHtml(inv.invoiceNumber || '')}</strong></td>
+                        <td class="meta-label">Tanggal</td>
+                        <td class="meta-value">${formatDate(inv.date)}</td>
+                    </tr>
+                    <tr>
+                        <td class="meta-label">Jatuh Tempo</td>
+                        <td class="meta-value">${formatDate(inv.dueDate)}</td>
+                        <td class="meta-label"></td>
+                        <td class="meta-value"></td>
+                    </tr>
                 </table>
 
                 <div class="billing">
                     <div class="billing-box">
                         <h4>Dari:</h4>
-                        <p><strong>${inv.company?.name || ''}</strong></p>
-                        <p>${(inv.company?.address || '').replace(/\n/g, '<br>')}</p>
+                        <p><strong>${escapeHtml(inv.company?.name || '')}</strong></p>
+                        <p>${escapeHtml(inv.company?.address || '').replace(/\n/g, '<br>')}</p>
                     </div>
                     <div class="billing-box">
                         <h4>Kepada:</h4>
-                        <p><strong>${inv.client?.name || ''}</strong></p>
-                        <p>${(inv.client?.address || '').replace(/\n/g, '<br>')}</p>
-                        <p>${inv.client?.phone || ''} ${inv.client?.email ? ' | ' + inv.client.email : ''}</p>
+                        <p><strong>${escapeHtml(inv.client?.name || '')}</strong></p>
+                        <p>${escapeHtml(inv.client?.address || '').replace(/\n/g, '<br>')}</p>
+                        <p>${escapeHtml(inv.client?.phone || '')}${inv.client?.email ? ' | ' + escapeHtml(inv.client.email) : ''}</p>
                     </div>
                 </div>
 
                 <table class="items">
                     <thead>
-                        <tr><th style="width:5%">No</th><th style="width:45%">Deskripsi</th><th style="width:10%">Qty</th><th style="width:20%">Harga</th><th style="width:20%">Subtotal</th></tr>
+                        <tr>
+                            <th class="col-no">No</th>
+                            <th class="col-desc">Deskripsi</th>
+                            <th class="col-qty">Qty</th>
+                            <th class="col-price">Harga</th>
+                            <th class="col-subtotal">Subtotal</th>
+                        </tr>
                     </thead>
                     <tbody>
                         ${(inv.items || []).map((item, i) => `
                             <tr>
-                                <td>${i + 1}</td>
-                                <td>${item.description}</td>
-                                <td>${item.qty}</td>
-                                <td>Rp ${item.price.toLocaleString('id-ID')}</td>
-                                <td>Rp ${(item.qty * item.price).toLocaleString('id-ID')}</td>
+                                <td class="col-no">${i + 1}</td>
+                                <td class="col-desc">${escapeHtml(item.description || '')}</td>
+                                <td class="col-qty">${item.qty}</td>
+                                <td class="col-price">Rp ${(Number(item.price) || 0).toLocaleString('id-ID')}</td>
+                                <td class="col-subtotal">Rp ${(Number(item.qty || 0) * Number(item.price || 0)).toLocaleString('id-ID')}</td>
                             </tr>
                         `).join('')}
                     </tbody>
@@ -110,14 +513,31 @@
 
                 <div class="totals">
                     <table>
-                        <tr><td>Subtotal</td><td style="text-align:right">Rp ${subtotal.toLocaleString('id-ID')}</td></tr>
-                        <tr><td>PPN (${inv.taxRate || 0}%)</td><td style="text-align:right">Rp ${tax.toLocaleString('id-ID')}</td></tr>
-                        <tr><td>Diskon</td><td style="text-align:right">- Rp ${discount.toLocaleString('id-ID')}</td></tr>
-                        <tr><td>Total</td><td style="text-align:right">Rp ${total.toLocaleString('id-ID')}</td></tr>
+                        <tr>
+                            <td>Subtotal</td>
+                            <td style="text-align:right">Rp ${subtotal.toLocaleString('id-ID')}</td>
+                        </tr>
+                        <tr>
+                            <td>PPN (${inv.taxRate || 0}%)</td>
+                            <td style="text-align:right">Rp ${tax.toLocaleString('id-ID')}</td>
+                        </tr>
+                        <tr>
+                            <td>Diskon</td>
+                            <td style="text-align:right">- Rp ${discount.toLocaleString('id-ID')}</td>
+                        </tr>
+                        <tr>
+                            <td>Total</td>
+                            <td style="text-align:right">Rp ${total.toLocaleString('id-ID')}</td>
+                        </tr>
                     </table>
                 </div>
 
-                ${inv.notes ? `<div class="notes"><h5>Catatan:</h5><p>${inv.notes.replace(/\n/g, '<br>')}</p></div>` : ''}
+                ${inv.notes ? `
+                    <div class="notes">
+                        <h5>Catatan:</h5>
+                        <p>${escapeHtml(inv.notes).replace(/\n/g, '<br>')}</p>
+                    </div>
+                ` : ''}
 
                 <div class="footer">Invoice ini dibuat secara otomatis oleh Invoice Generator</div>
             `;
@@ -126,7 +546,18 @@
         function formatDate(d) {
             if (!d) return '-';
             const dt = new Date(d);
+            if (isNaN(dt.getTime())) return d;
             return dt.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
         }
     </script>
 </body>
